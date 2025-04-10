@@ -2,6 +2,7 @@ package com.example.orderfoodbtl;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -12,14 +13,22 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.example.orderfoodbtl.DBHelper.DBHelper;
+import com.example.orderfoodbtl.Model.Account;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class ChangeInformationActivity extends AppCompatActivity {
 
     Button change;
-    DBHelper dbHelper;
     EditText edName, edPass, edEmail;
     ImageView goback;
+
+    // Khởi tạo Firebase Realtime Database reference
+    DatabaseReference mDatabase;
+    FirebaseAuth mAuth;
+
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -32,48 +41,67 @@ public class ChangeInformationActivity extends AppCompatActivity {
         change = findViewById(R.id.change);
         goback = findViewById(R.id.goBack);
 
-        Intent intent = getIntent();
-        String name = intent.getStringExtra("name");
-        String email = intent.getStringExtra("email");
-        int id = intent.getIntExtra("id",-1);
+        // Khởi tạo Firebase Authentication và Database
+        mAuth = FirebaseAuth.getInstance();
+        mDatabase = FirebaseDatabase.getInstance().getReference("users");
 
-        edName.setText(name);
-        edEmail.setText(email);
+        // Lấy thông tin từ Firebase Authentication
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user != null) {
+            String userId = user.getUid();
+            String email = user.getEmail();
 
-        dbHelper = new DBHelper(this);
-        change.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Kiểm tra dữ liệu nhập
-                if (edName.getText().toString().isEmpty() || edEmail.getText().toString().isEmpty() || edPass.getText().toString().isEmpty()) {
-                    Toast.makeText(ChangeInformationActivity.this, "Please fill all fields", Toast.LENGTH_SHORT).show();
-                    return;
+            // Hiển thị thông tin vào các EditText
+            edEmail.setText(email);
+            edEmail.setEnabled(false);  // Không cho phép chỉnh sửa email
+
+            // Lấy thông tin từ Firebase Realtime Database
+            mDatabase.child(userId).get().addOnCompleteListener(task -> {
+                if (task.isSuccessful() && task.getResult() != null) {
+                    Account account = task.getResult().getValue(Account.class);
+                    if (account != null) {
+                        edName.setText(account.getName());
+                    }
                 }
+            });
+        }
+        // Sự kiện khi nhấn "Change"
+        change.setOnClickListener(v -> updateUserInfo());
 
-                // Gọi hàm cập nhật
-                long result = dbHelper.updateUser(
-                        id,
-                        edName.getText().toString(),
-                        edEmail.getText().toString(),
-                        edPass.getText().toString()
-                );
+        // Quay lại màn hình trước
+        goback.setOnClickListener(v -> finish());
+    }
+    private void updateUserInfo() {
+        String newName = edName.getText().toString().trim();
+        String newPass = edPass.getText().toString().trim();
 
-                // Kiểm tra kết quả cập nhật
-                if (result > 0) {
-                    Toast.makeText(ChangeInformationActivity.this, "Updated Successfully", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(ChangeInformationActivity.this, SignInActivity.class);
-                    startActivity(intent);
-                    finishAffinity();
-                } else {
-                    Toast.makeText(ChangeInformationActivity.this, "Failed to Update", Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
-        goback.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
+        if (TextUtils.isEmpty(newName) || TextUtils.isEmpty(newPass)) {
+            Toast.makeText(this, "Vui lòng nhập đầy đủ thông tin!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Lấy thông tin từ Firebase Authentication
+        FirebaseUser user = mAuth.getCurrentUser();
+        if (user != null) {
+            String userId = user.getUid();
+
+            // Cập nhật thông tin vào Firebase Realtime Database
+            Account updatedAccount = new Account(userId, newName, user.getEmail());
+
+            mDatabase.child(userId).setValue(updatedAccount)
+                    .addOnSuccessListener(aVoid -> {
+                        // Cập nhật mật khẩu nếu cần
+                        user.updatePassword(newPass).addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                Toast.makeText(ChangeInformationActivity.this, "Cập nhật thành công!", Toast.LENGTH_SHORT).show();
+                                startActivity(new Intent(ChangeInformationActivity.this, SignInActivity.class));
+                                finish();
+                            } else {
+                                Toast.makeText(ChangeInformationActivity.this, "Cập nhật mật khẩu thất bại!", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    })
+                    .addOnFailureListener(e -> Toast.makeText(ChangeInformationActivity.this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+        }
     }
 }

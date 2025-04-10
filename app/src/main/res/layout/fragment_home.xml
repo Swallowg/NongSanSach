@@ -15,7 +15,7 @@
         android:fontFamily="@font/lobster_regular"
         android:paddingStart="16dp"
         android:paddingTop="16dp"
-        android:text="Foodgo"
+        android:text="Nông Sản Sạch"
         android:textColor="@android:color/black"
         android:textSize="34sp"
         android:textStyle="bold"
@@ -27,7 +27,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingStart="16dp"
-        android:text="Order your favourite food!"
+        android:text="Đặt ngay sản phẩm mà bạn yêu thích!"
         android:textColor="@android:color/darker_gray"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
@@ -96,82 +96,82 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="All"
+                android:text="Tất cả"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/fastFood"
+                android:id="@+id/rau_cu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Fast Food"
+                android:text="Rau củ quả"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/mainDishes"
+                android:id="@+id/thit_ca"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Main Dishes"
+                android:text="Thịt cá"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/vegetarianDishes"
+                android:id="@+id/ngucoc_hat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Vegetarian Dishes"
+                android:text="Ngũ cốc và hạt"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/appetizers"
+                android:id="@+id/hoa_caycanh"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Appetizers"
+                android:text="Hoa-Cây cảnh"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/desserts"
+                android:id="@+id/che_bien_san"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Desserts"
+                android:text="Chế biến sẵn"
                 android:textColor="@color/white" />
 
             <TextView
-                android:id="@+id/beverages"
+                android:id="@+id/khac"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:background="@drawable/radius"
-                android:backgroundTint="#F84545"
+                android:backgroundTint="#44F680"
                 android:paddingHorizontal="15dp"
                 android:paddingVertical="10dp"
-                android:text="Beverages"
+                android:text="Khác"
                 android:textColor="@color/white" />
 
         </LinearLayout>

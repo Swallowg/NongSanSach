@@ -3,26 +3,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
     tools:context=".Signup">
 
     <TextView
         android:id="@+id/tv_dk"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="68dp"
         android:fontFamily="@font/roboto"
         android:lineHeight="32.81dp"
-        android:text="Sign Up"
+        android:text="ĐĂNG KÝ"
         android:textColor="#000000"
         android:textFontWeight="600"
         android:textSize="28dp"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.15"
+        app:layout_constraintHorizontal_bias="0.054"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.2" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/til_name"
@@ -30,111 +29,151 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="30dp"
         android:layout_marginTop="40dp"
-        android:hint="Name"
+        android:hint="Họ Tên"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_dk">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_name"
-            android:layout_width="355dp"
+            android:layout_width="match_parent"
             android:layout_height="60dp"
             android:background="@drawable/input_background"
             android:fontFamily="@font/roboto"
-            android:padding="15dp">
-        </com.google.android.material.textfield.TextInputEditText>
+            android:padding="15dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/til_pass"
-        android:layout_width="wrap_content"
+        android:id="@+id/til_email"
+        android:layout_width="355dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="30dp"
-        android:layout_marginTop="25dp"
-        android:hint="Password"
+        android:layout_marginTop="20dp"
+        android:hint="Email"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/til_name">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_pass"
-            android:layout_width="355dp"
-            android:layout_height="60dp"
-            android:background="@drawable/input_background"
-            android:fontFamily="@font/roboto"
-            android:inputType="textPassword"
-            android:padding="15dp">
-
-        </com.google.android.material.textfield.TextInputEditText>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/til_email"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="30dp"
-        android:layout_marginTop="25dp"
-        android:hint="Email"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/til_pass">
-
-        <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/et_email"
-            android:layout_width="355dp"
+            android:layout_width="match_parent"
             android:layout_height="60dp"
             android:background="@drawable/input_background"
             android:fontFamily="@font/roboto"
             android:inputType="textEmailAddress"
-            android:padding="15dp">
-        </com.google.android.material.textfield.TextInputEditText>
+            android:padding="15dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_pass"
+        android:layout_width="355dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:hint="Mật khẩu"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/til_email">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_pass"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:background="@drawable/input_background"
+            android:fontFamily="@font/roboto"
+            android:inputType="textPassword"
+            android:padding="15dp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/til_pass2"
+        android:layout_width="355dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:hint="Nhập lại mật khẩu"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/til_pass"/>
 
     <Button
         android:id="@+id/bt_signup"
         android:layout_width="355dp"
         android:layout_height="50dp"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="30dp"
         android:background="@drawable/rounded_button"
         android:fontFamily="@font/roboto"
-        android:lineHeight="16.41dp"
-        android:text="SIGN UP"
-        android:textAlignment="center"
+        android:text="ĐĂNG KÝ"
         android:textColor="#FFFFFF"
-        android:textFontWeight="600"
-        app:backgroundTint="@null"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/til_email" />
+        app:layout_constraintTop_toBottomOf="@+id/til_pass2" />
 
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
-        android:fontFamily="@font/roboto"
-        android:lineHeight="18.75dp"
-        android:text="Aready have an account?"
-        android:textColor="#80869A"
-        android:textFontWeight="400"
-        android:textSize="16sp"
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="309dp"
+        android:layout_height="78dp"
+        android:layout_marginTop="52dp"
+        android:gravity="center"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.15"
+        app:layout_constraintHorizontal_bias="0.482"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/bt_signup" />
+        app:layout_constraintTop_toBottomOf="@+id/bt_signup">
+
+        <Button
+            android:id="@+id/btn_facebook"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:background="@drawable/facebook"
+            android:gravity="center"
+            android:padding="10dp"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <View
+            android:layout_width="10dp"
+            android:layout_height="50dp" />
+
+        <Button
+            android:id="@+id/btn_google"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:background="@drawable/google"
+            android:gravity="center"
+            android:padding="10dp"
+            android:textColor="#000000"
+            android:textSize="16sp" />
+
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tv_signin"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
+        android:layout_width="110dp"
+        android:layout_height="26dp"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="84dp"
         android:fontFamily="@font/roboto"
-        android:lineHeight="18.75dp"
-        android:text="Sign In."
-        android:textColor="#F54749"
-        android:textFontWeight="400"
+        android:text="Đăng nhập."
+        android:textColor="#44F680"
         android:textSize="16sp"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toEndOf="@+id/textView"
-        app:layout_constraintTop_toBottomOf="@+id/bt_signup" />
+        app:layout_constraintTop_toBottomOf="@+id/bt_signup"
+        app:layout_constraintVertical_bias="0.961" />
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="157dp"
+        android:layout_height="27dp"
+        android:fontFamily="@font/roboto"
+        android:text="Bạn đã có tài khoản?"
+        android:textColor="#80869A"
+        android:textSize="16sp"
+        app:layout_constraintBottom_toTopOf="@+id/linearLayout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.196"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/bt_signup"
+        app:layout_constraintVertical_bias="1.0" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

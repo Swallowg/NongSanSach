@@ -12,29 +12,41 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.orderfoodbtl.DBHelper.DBHelper;
+import com.example.orderfoodbtl.Model.Cart;
 import com.example.orderfoodbtl.Model.Product;
 import com.example.orderfoodbtl.R;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder> {
     private Context context;
-    private List<Product> cartList;
-    DBHelper dbHelper;
-    private TextView subtotalValue, totalValue,deliveryValue;
+    private List<Cart> cartList;
+    private TextView subtotalValue, totalValue, deliveryValue;
+    private FirebaseDatabase db;
+    private FirebaseAuth mAuth;
 
-    public CartAdapter( Context context,List<Product> cartList, TextView deliveryValue, TextView subtotalValue, TextView totalValue) {
+    public CartAdapter(Context context, List<Cart> cartList, TextView deliveryValue, TextView subtotalValue, TextView totalValue) {
         this.cartList = cartList;
         this.context = context;
         this.deliveryValue = deliveryValue;
         this.subtotalValue = subtotalValue;
         this.totalValue = totalValue;
+        db = FirebaseDatabase.getInstance();
+        mAuth = FirebaseAuth.getInstance();
     }
 
-    public void updateCartItems(List<Product> newcartList) {
+    public void updateCartItems(List<Cart> newcartList) {
         this.cartList = newcartList;
     }
+
     @NonNull
     @Override
     public CartViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -44,87 +56,110 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull CartViewHolder holder, int position) {
-
-        Product cartItem = cartList.get(position);
+        Cart cartItem = cartList.get(position);
         holder.itemName.setText(cartItem.getName());
         holder.itemDetails.setText(cartItem.getCategory());
-        holder.itemPrice.setText(String.valueOf(cartItem.getTotalPrice()));
-        holder.itemImage.setImageResource(cartItem.getImageResId());
+
+        DecimalFormat formatter = new DecimalFormat("#,###");
+        holder.itemPrice.setText(formatter.format(cartItem.getPrice()) + " đ");
+
+        // Lấy Context từ itemView
+        Context context = holder.itemView.getContext();
+
+        // Lấy ID tài nguyên ảnh từ tên ảnh
+        int imageResId = cartItem.getImageResId(context);
+        holder.itemImage.setImageResource(imageResId);
+
         holder.itemQuantity.setText(String.valueOf(cartItem.getQuantity()));
-        dbHelper = new DBHelper(context);
-        int userID = dbHelper.getUserId(context);
-        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if(userID != -1) {
-                    dbHelper.deleteformCart(cartItem.getId(),userID);
-                    Toast.makeText(context, "Removed to cart!", Toast.LENGTH_SHORT).show();
+
+        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
+
+        // Remove item from cart
+        holder.deleteButton.setOnClickListener(v -> {
+            if (userId != null) {
+                // Remove item from Firestore
+                DatabaseReference cartRef = db.getReference("users").child(userId)
+                        .child("cart").child(String.valueOf(cartItem.getProductId()));
+                cartRef.removeValue().addOnSuccessListener(aVoid -> {
+                    Toast.makeText(context, "Removed from cart!", Toast.LENGTH_SHORT).show();
                     refreshCart();
-                }
-                else{
-                    Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
-                }
+                }).addOnFailureListener(e -> Toast.makeText(context, "Failed to remove item!", Toast.LENGTH_SHORT).show());
+            } else {
+                Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
             }
         });
-        holder.increaseQuantity.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if(userID != -1) {
-                    dbHelper.IncreaseQuantity(cartItem.getId(),userID,cartItem.getQuantity());
-                    Toast.makeText(context, "Increase quantity!", Toast.LENGTH_SHORT).show();
-                    refreshCart();
-                }
-                else{
-                    Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
-                }
+
+        // Increase quantity
+        holder.increaseQuantity.setOnClickListener(v -> {
+            if (userId != null) {
+                DatabaseReference cartRef = db.getReference("users").child(userId)
+                        .child("cart").child(String.valueOf(cartItem.getProductId()));
+                cartRef.child("quantity").setValue(cartItem.getQuantity() + 1)
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(context, "Increased quantity!", Toast.LENGTH_SHORT).show();
+                            refreshCart();
+                        }).addOnFailureListener(e -> Toast.makeText(context, "Failed to increase quantity!", Toast.LENGTH_SHORT).show());
+            } else {
+                Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
             }
         });
-        holder.decreaseQuantity.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (cartItem.getQuantity() == 1){
-                    return;
-                }else{
-                    if(userID != -1) {
-                        dbHelper.DecreaseQuantity(cartItem.getId(), userID, cartItem.getQuantity());
-                        Toast.makeText(context, "Decrease quantity!", Toast.LENGTH_SHORT).show();
-                        refreshCart();
-                    }
-                    else{
-                        Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
-                    }
+
+        // Decrease quantity
+        holder.decreaseQuantity.setOnClickListener(v -> {
+            if (cartItem.getQuantity() > 1) {
+                if (userId != null) {
+                    DatabaseReference cartRef = db.getReference("users").child(userId)
+                            .child("cart").child(String.valueOf(cartItem.getProductId()));
+                    cartRef.child("quantity").setValue(cartItem.getQuantity() - 1)
+                            .addOnSuccessListener(aVoid -> {
+                                Toast.makeText(context, "Decreased quantity!", Toast.LENGTH_SHORT).show();
+                                refreshCart();
+                            }).addOnFailureListener(e -> Toast.makeText(context, "Failed to decrease quantity!", Toast.LENGTH_SHORT).show());
+                } else {
+                    Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
                 }
             }
         });
     }
+
     private void refreshCart() {
+        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
+        if (userId != null) {
+            DatabaseReference cartRef = db.getReference("users").child(userId).child("cart");
+            cartRef.get().addOnSuccessListener(dataSnapshot -> {
+                List<Cart> updatedCartList = new ArrayList<>();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Cart product = snapshot.getValue(Cart.class);
+                    if (product != null) {
+                        updatedCartList.add(product);
+                    }
+                }
+                updateCartItems(updatedCartList);
+                notifyDataSetChanged();
 
-        dbHelper = new DBHelper(context);
-        int userID = dbHelper.getUserId(context);
-        List<Product> updatedCartList = dbHelper.getAllCart(userID);
-        updateCartItems(updatedCartList);
-        notifyDataSetChanged();
+                double subtotal = 0;
+                for (Cart product : updatedCartList) {
+                    subtotal += product.getTotalPrice();
+                }
 
-        // Nếu có các thành phần khác như tổng giá, hãy cập nhật chúng ở đây
-        double subtotal = dbHelper.SubTotalPrice(userID);
-
-        double delivery = Double.parseDouble(deliveryValue.getText().toString().replace("$",""));
-
-        double total = subtotal + delivery;
-        subtotalValue.setText("$" + String.format("%.2f", subtotal));
-        String formattedtotal = "$" + String.format("%.2f", total);
-        totalValue.setText(formattedtotal);
+                subtotalValue.setText(String.format("%,.0f đ", subtotal));
+                totalValue.setText(String.format("%,.0f đ", subtotal));
+            }).addOnFailureListener(e -> {
+                Toast.makeText(context, "Failed to refresh cart!", Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 
     @Override
     public int getItemCount() {
-        return cartList.size();
+        return (cartList != null) ? cartList.size() : 0;
     }
 
-    public static class CartViewHolder extends RecyclerView.ViewHolder{
+    public static class CartViewHolder extends RecyclerView.ViewHolder {
         ImageView itemImage;
-        TextView itemName, itemDetails, itemPrice,itemQuantity;
-        ImageButton decreaseQuantity,increaseQuantity,deleteButton;
+        TextView itemName, itemDetails, itemPrice, itemQuantity;
+        ImageButton decreaseQuantity, increaseQuantity, deleteButton;
+
         public CartViewHolder(@NonNull View itemView) {
             super(itemView);
             itemImage = itemView.findViewById(R.id.itemImage);

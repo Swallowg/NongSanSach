@@ -3,4 +3,8 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="red">#EF2A39</color>
+    <color name="purple_700">#6200EE</color>
+    <color name="teal_700">#018786</color>
+    <color name="design_default_color_error">#B00020</color>
+
 </resources>

@@ -1,23 +1,96 @@
 package com.example.orderfoodbtl.Model;
 
-public class Cart {
-    private int productId;
-    private int userId;
-    private int quantity;
+import android.content.Context;
 
-    public Cart( int productId, int quantity, int userId) {
-        this.productId = productId;
-        this.quantity = quantity;
-        this.userId = userId;
+import com.example.orderfoodbtl.R;
+import com.google.firebase.auth.FirebaseAuth;
+
+public class Cart {
+    private String productId;
+    private String name;
+    private String category;
+    private int price;
+    private String imageName;
+    private double rating;
+    private int quantity;
+    private String userId;
+
+    public Cart() {
+        // Bắt buộc có constructor rỗng cho Firebase
     }
 
+    // Constructor từ Product
+    public Cart(Product product) {
+        this.productId = product.getId();
+        this.name = product.getName();
+        this.category = product.getCategory();
+        this.price = (int) product.getPrice();
+        this.imageName = product.getImageName();
+        this.rating = product.getRating();
+        this.quantity = 1; // mặc định 1 khi thêm vào giỏ
+        this.userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+    }
+    public Cart(Product product, int quantity) {
+        this.productId = product.getId();
+        this.name = product.getName();
+        this.category = product.getCategory();
+        this.price = (int) product.getPrice();
+        this.imageName = product.getImageName();
+        this.rating = product.getRating();
+        this.quantity = quantity;
+        this.userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+    }
 
-    public int getProductId() {
+    // Getters & Setters
+    public String getProductId() {
         return productId;
     }
 
-    public void setProductId(int productId) {
+    public void setProductId(String productId) {
         this.productId = productId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public void setPrice(int price) {
+        this.price = price;
+    }
+    public double getTotalPrice() {
+        return price * quantity;
+    }
+
+    public String getImageName() {
+        return imageName;
+    }
+
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
+    }
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(double rating) {
+        this.rating = rating;
     }
 
     public int getQuantity() {
@@ -28,11 +101,14 @@ public class Cart {
         this.quantity = quantity;
     }
 
-    public int getUserId() {
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public int getImageResId(Context context) {
+        if (imageName == null || imageName.isEmpty()) {
+            return R.drawable.bot_san_day;
+        }
+        return context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
     }
 }

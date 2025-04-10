@@ -1,237 +1,194 @@
 package com.example.orderfoodbtl;
 
-import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-
-import androidx.core.view.ViewCompat;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.orderfoodbtl.Adapter.ProductAdapter;
-import com.example.orderfoodbtl.DBHelper.DBHelper;
 import com.example.orderfoodbtl.Model.Product;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link HomeFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
 public class HomeFragment extends Fragment {
 
-    private ImageView tvLoc;
-    private EditText txtSearch;
+    private DatabaseReference mDatabase;
     private RecyclerView recyclerView;
     private ProductAdapter productAdapter;
-    private DBHelper databaseHelper;
-    private TextView all, fastFood, beverages,desserts ,appetizers,  vegetarianDishes, mainDishes;
-
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public HomeFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment HomeFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static HomeFragment newInstance(String param1, String param2) {
-        HomeFragment fragment = new HomeFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    private List<Product> productList;
+    private List<Product> filteredList;
+    private EditText searchEditText;
+    private String currentCategory = "All";
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
-        all = view.findViewById(R.id.all);
-        mainDishes = view.findViewById(R.id.mainDishes);
-        vegetarianDishes = view.findViewById(R.id.vegetarianDishes);
-        desserts = view.findViewById(R.id.desserts);
-        fastFood = view.findViewById(R.id.fastFood);
-        appetizers = view.findViewById(R.id.appetizers);
-        beverages = view.findViewById(R.id.beverages);
-        tvLoc = view.findViewById(R.id.tvLoc);
-        txtSearch = view.findViewById(R.id.txtSearch);
+        mDatabase = FirebaseDatabase.getInstance("https://appnongsansach-default-rtdb.asia-southeast1.firebasedatabase.app").getReference("products");
 
-        databaseHelper = new DBHelper(getContext());
-
-        GradientDrawable border = new GradientDrawable();
-        border.setShape(GradientDrawable.RECTANGLE); // Hình dạng (hình chữ nhật)
-        border.setStroke(5, 0xFF000000); // Độ dày viền (5px) và màu viền (đen)
-        border.setCornerRadius(20);
-        all.setBackground(border);
-
-        if(databaseHelper.getAllProducts().isEmpty()){
-            databaseHelper.addProduct(new Product("Fast Food",R.drawable.khoai_tay_chien, "French fries", 4.9,10));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.pho_bo, "Noodle Soup", 4.4,15));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.com_tam,"Broken rice",5,20));
-            databaseHelper.addProduct(new Product("Fast Food", R.drawable.ga_ran,"Fried chicken", 4.3,18));
-            databaseHelper.addProduct(new Product("Vegetarian Dishes", R.drawable.dau_phu,"Fried tofu", 4.2,10));
-            databaseHelper.addProduct(new Product("Vegetarian Dishes", R.drawable.rau_cu,"Stir-fried vegetables", 4,15));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.nuoc_ngot,"Soft drink",4.6,12));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.bia,"Beer", 4.8,10));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.sinh_to,"Strawberry smoothie", 4.1,10));
-            databaseHelper.addProduct(new Product("Fast Food", R.drawable.bap_rang_bo, "Popcorn", 4.5,12));
-            databaseHelper.addProduct(new Product("Fast Food",R.drawable.nem_chua_ran, "Fried spring rolls", 4.9,10));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.lau_ga, "Chicken hotpot", 4.4,30));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.muc_xao,"Fried squid",5,20));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.salad,"Salad", 4.3,18));
-            databaseHelper.addProduct(new Product("Vegetarian Dishes", R.drawable.banh_chay,"Vegetarian cakes", 4.2,10));
-            databaseHelper.addProduct(new Product("Vegetarian Dishes", R.drawable.sup_nam,"Mushroom soup", 4,15));
-            databaseHelper.addProduct(new Product("Desserts", R.drawable.pudding,"Pudding",4.6,12));
-            databaseHelper.addProduct(new Product("Desserts", R.drawable.kem,"Ice cream", 4.8,10));
-            databaseHelper.addProduct(new Product("Desserts", R.drawable.che,"Sweet soup", 4.1,10));
-            databaseHelper.addProduct(new Product("Fast Food", R.drawable.pngwing_7, "Chicken Burger", 4.5,12));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.steak, "Steak", 4.4,15));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.pasta,"Pasta ",5,20));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.ca_hoi, "Grilled Salmon", 4.4,15));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.lasagna,"Lasagna",5,20));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.kim_chi, "Kimchi Stew ", 4.4,15));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.pung_bao,"Kung Pao Chicken",5,20));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.ca_kho_to,"Caramelized Fish",5,20));
-            databaseHelper.addProduct(new Product("Main Dishes",R.drawable.beef_stew, "Beef Stew", 4.4,15));
-            databaseHelper.addProduct(new Product("Main Dishes", R.drawable.pizza,"Pizza ",5,20));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.tom_coctail,"Shrimp Cocktail ", 4.3,18));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.trung_nhoi,"Deviled Eggs ", 4.3,18));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.banh_bot_loc,"Tapioca Dumplings", 4.3,18));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.pho_mai,"Cheese Platter", 4.3,18));
-            databaseHelper.addProduct(new Product("Appetizers", R.drawable.moza,"Mozzarella Sticks", 4.3,18));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.capuchino,"Capuchino",4.6,12));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.whiskey,"Whiskey", 4.8,10));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.ma,"Margarita ", 4.1,10));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.pina,"Pina Colada",4.6,12));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.mango_juice,"Mango Juice", 4.8,10));
-            databaseHelper.addProduct(new Product("Beverages", R.drawable.mocha_jiuce,"Iced Mocha", 4.1,10));
-        }
         recyclerView = view.findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
 
-        int spacingInPixels = getResources().getDimensionPixelSize(R.dimen.grid_spacing);
-        recyclerView.addItemDecoration(new GridSpacingItemDecoration(2, 0, true));
-
-        // Lấy danh sách sản phẩm từ SQLite
-        List<Product> productList = databaseHelper.getAllProducts();
-
-        // Thiết lập Adapter cho RecyclerView
-        productAdapter = new ProductAdapter(getContext(),productList);
+        productList = new ArrayList<>();
+        filteredList = new ArrayList<>();
+        productAdapter = new ProductAdapter(getContext(), filteredList);
         recyclerView.setAdapter(productAdapter);
 
-        tvLoc.setOnClickListener(new View.OnClickListener() {
+        searchEditText = view.findViewById(R.id.txtSearch);
+        searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByName(txtSearch.getText().toString());
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
+            public void beforeTextChanged(CharSequence charSequence, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
+                filterProducts(charSequence.toString());
+            }
+            @Override
+            public void afterTextChanged(Editable editable) {}
+        });
+        view.findViewById(R.id.all).setOnClickListener(v -> filterByCategory("Tất cả"));
+        view.findViewById(R.id.rau_cu).setOnClickListener(v -> filterByCategory("Rau củ quả"));
+        view.findViewById(R.id.ngucoc_hat).setOnClickListener(v -> filterByCategory("Ngũ cốc và hạt"));
+        view.findViewById(R.id.thit_ca).setOnClickListener(v -> filterByCategory("Thịt cá"));
+        view.findViewById(R.id.che_bien_san).setOnClickListener(v -> filterByCategory("Chế biến sẵn"));
+        view.findViewById(R.id.hoa_caycanh).setOnClickListener(v -> filterByCategory("Hoa-Cây cảnh"));
+        view.findViewById(R.id.khac).setOnClickListener(v -> filterByCategory("Khác"));
+
+        filterByCategory("Tất cả");
+        mDatabase.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                if (!dataSnapshot.exists()) {
+                    Log.d("Firebase", "⚠️ Firebase rỗng! Đang thêm dữ liệu mặc định...");
+                    addDefaultProducts();
+                } else {
+                    Log.d("Firebase", "✅ Đã có dữ liệu, tải danh sách sản phẩm...");
+                    loadProductsFromFirebase();
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("Firebase", "❌ Lỗi Firebase: " + databaseError.getMessage());
             }
         });
-
-        all.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getAllProducts();
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-        vegetarianDishes.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Vegetarian Dishes");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-
-        mainDishes.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Main Dishes");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-        appetizers.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Appetizers");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-        desserts.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Desserts");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-        beverages.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Beverages");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
-        fastFood.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                List<Product> productList = databaseHelper.getProductsByCategory("Fast Food");
-                productAdapter = new ProductAdapter(getContext(),productList);
-                recyclerView.setAdapter(productAdapter);
-            }
-        });
-
 
         return view;
     }
 
+    private void filterProducts(String query) {
+        filteredList.clear();
+        for (Product product : productList) {
+            if (product.getName().toLowerCase().contains(query.toLowerCase()) ||
+                    product.getCategory().toLowerCase().contains(query.toLowerCase())) {
+                filteredList.add(product);
+            }
+        }
+        productAdapter.notifyDataSetChanged();
+    }
+
+    private void filterByCategory(String category) {
+        currentCategory = category;
+        filteredList.clear();
+        for (Product product : productList) {
+            if ("Tất cả".equals(category) || product.getCategory().equals(category)) {
+                filteredList.add(product);
+            }
+        }
+        productAdapter.notifyDataSetChanged();
+    }
+
+    private void addDefaultProducts() {
+        List<Product> defaultProducts = new ArrayList<>();
+        defaultProducts.add(new Product("Thịt cá", "thit_ga", "Thịt gà", "Thịt gà tươi sạch, giàu protein", 4.9, 140000, 22,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "hat_dieu", "Hạt điều", "Hạt điều rang muối, thơm ngon", 4.8, 110000, 20,""));
+        defaultProducts.add(new Product("Chế biến sẵn", "mut_dua", "Mứt dừa thơm ngon", "Mứt dừa ngọt thanh, thơm ngon", 4.6, 35000, 10,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "granola", "Granola mix hạt", "Granola thơm ngon, ăn sáng tiện lợi", 4.7, 55000, 15,""));
+        defaultProducts.add(new Product("Rau củ quả", "ca_rot", "Cà rốt", "Cà rốt tươi sạch, giàu vitamin A", 4.8, 12000, 28,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "hat_oc_cho", "Hạt óc chó loại 1", "Hạt óc chó sạch, tốt cho tim mạch", 5.0, 150000, 8,""));
+        defaultProducts.add(new Product("Chế biến sẵn", "xoai_say", "Xoài sấy dẻo", "Xoài sấy dẻo tự nhiên, ngọt mát", 4.8, 45000, 20,""));
+        defaultProducts.add(new Product("Thịt cá", "ca_tram", "Cá trắm đen tươi ngon", "Cá trắm đen tươi sạch", 4.8, 120000, 22,""));
+        defaultProducts.add(new Product("Rau củ quả", "bap_cai_tim", "Bắp cải tím", "Bắp cải tím tươi ngon, giàu chất xơ", 4.7, 10000, 20,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "vung", "Vừng", "Vừng trắng, nguyên chất, giàu canxi", 4.9, 28000, 30,""));
+        defaultProducts.add(new Product("Chế biến sẵn", "mat_ong", "Mật ong hữu cơ", "Mật ong nguyên chất, ngọt tự nhiên", 4.9, 120000, 18,""));
+        defaultProducts.add(new Product("Thịt cá", "thit_bo", "Thịt bò", "Thịt bò tươi ngon, giàu sắt", 4.9, 150000, 15,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "hat_sen", "Hạt sen", "Hạt sen hữu cơ, giàu dinh dưỡng", 4.6, 25000, 10,""));
+        defaultProducts.add(new Product("Rau củ quả", "xa_lach", "Rau xà lách", "Rau xà lách tươi sạch, giàu vitamin", 4.8, 15000, 25,""));
+        defaultProducts.add(new Product("Thịt cá", "thit_lon", "Thịt lợn", "Thịt lợn sạch, tươi ngon", 4.7, 120000, 25,""));
+        defaultProducts.add(new Product("Hoa-Cây cảnh", "sen_bap_cai", "Sen bắp cải", "Hoa sen bắp cải, đẹp trang trí", 4.9, 80000, 12,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "dau_nanh", "Đậu nành", "Đậu nành sạch, tốt cho sức khỏe", 4.8, 30000, 20,""));
+        defaultProducts.add(new Product("Chế biến sẵn", "bot_san_day", "Bột sắn dây", "Bột sắn dây nguyên chất, dễ pha", 4.7, 45000, 10,""));
+        defaultProducts.add(new Product("Ngũ cốc và hạt", "ngu_coc", "Bột ngũ cốc", "Bột ngũ cốc dinh dưỡng, dễ dàng pha chế", 4.5, 35000, 25,""));
+        defaultProducts.add(new Product("Khác", "trung", "Trứng gà", "Trứng gà sạch, giàu dinh dưỡng", 4.6, 25000, 30,""));
+        defaultProducts.add(new Product("Thịt cá", "ca_hoi_tuoi", "Cá hồi", "Cà hồi tươi", 4.7, 202000, 20,""));
+        defaultProducts.add(new Product("Chế biến sẵn", "dau_dieu", "Dầu hạt điều phi", "Dầu hạt điều nguyên chất, tốt cho sức khỏe", 4.7, 75000, 30,""));
+        DatabaseReference database = FirebaseDatabase.getInstance().getReference("products");
+
+        for (Product product : defaultProducts) {
+            String id = database.push().getKey();
+            product.setId(id);
+            database.child(id).setValue(product);
+        }
+
+        Log.d("Firebase", "✅ Đã thêm sản phẩm mặc định vào Firebase.");
+
+        database.get().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                loadProductsFromFirebase();
+            }
+        });
+    }
+    private void loadProductsFromFirebase() {
+        String userId = FirebaseAuth.getInstance().getCurrentUser() != null ? FirebaseAuth.getInstance().getCurrentUser().getUid() : null;
+        if (userId == null) return;
+
+        mDatabase.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                productList.clear();
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Product product = snapshot.getValue(Product.class);
+                    productList.add(product);
+                }
+                filterByCategory(currentCategory);
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Log.e("Firebase", "❌ Lỗi Firebase: " + databaseError.getMessage());
+            }
+        });
+
+        // Lắng nghe thay đổi danh sách yêu thích của người dùng
+        DatabaseReference favoritesRef = FirebaseDatabase.getInstance().getReference("users").child(userId).child("favorites");
+        favoritesRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                // Khi danh sách yêu thích thay đổi, cập nhật lại RecyclerView
+                productAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                Log.e("Firebase", "❌ Lỗi cập nhật yêu thích: " + error.getMessage());
+            }
+        });
+    }
 
 }

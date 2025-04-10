@@ -2,11 +2,6 @@ package com.example.orderfoodbtl;
 
 import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,114 +9,111 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.example.orderfoodbtl.Adapter.CartAdapter;
-import com.example.orderfoodbtl.DBHelper.DBHelper;
-import com.example.orderfoodbtl.Model.Product;
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.orderfoodbtl.Adapter.CartAdapter;
+import com.example.orderfoodbtl.Model.Cart;
+import com.example.orderfoodbtl.Model.Product;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.QuerySnapshot;
+
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link CartFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
-public class CartFragment extends Fragment {
+import javax.annotation.Nullable;
 
+public class CartFragment extends Fragment {
     private RecyclerView recyclerView;
     private CartAdapter cartAdapter;
-    private DBHelper databaseHelper;
-    private TextView subtotalValue, totalValue,deliveryValue;
+    private TextView subtotalValue, totalValue, deliveryValue;
     private Button checkoutButton;
+    private FirebaseDatabase db;
+    private FirebaseAuth mAuth;
+    private List<Cart> cartList;
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
 
     public CartFragment() {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment CartFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static CartFragment newInstance(String param1, String param2) {
-        CartFragment fragment = new CartFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
-
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_cart, container, false);
 
         subtotalValue = view.findViewById(R.id.subtotalValue);
         totalValue = view.findViewById(R.id.totalValue);
         deliveryValue = view.findViewById(R.id.deliveryValue);
         checkoutButton = view.findViewById(R.id.checkoutButton);
-
-        databaseHelper = new DBHelper(getContext());
-        int userID = databaseHelper.getUserId(getContext());
         recyclerView = view.findViewById(R.id.itemsRecyclerView);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        List<Product> caList = databaseHelper.getAllCart(userID);
 
-        cartAdapter = new CartAdapter(getContext(),caList,deliveryValue,subtotalValue,totalValue);
+        cartAdapter = new CartAdapter(getContext(), cartList, deliveryValue, subtotalValue, totalValue);
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setAdapter(cartAdapter);
 
-        if(databaseHelper.getAllCart(userID).isEmpty()){
-            deliveryValue.setText("$0.00");
-        }
+        db = FirebaseDatabase.getInstance();
+        mAuth = FirebaseAuth.getInstance();
+        cartList = new ArrayList<>();
 
-        double subtotal = databaseHelper.SubTotalPrice(userID);
-        double delivery = Double.parseDouble(deliveryValue.getText().toString().replace("$",""));
+        loadCartItems();
 
-        double total = subtotal + delivery;
-
-        String formattedSubtotal = "$" + String.format("%.2f", subtotal);
-        String formattedtotal = "$" + String.format("%.2f", total);
-
-        subtotalValue.setText(formattedSubtotal);
-        totalValue.setText(formattedtotal);
-
-        checkoutButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if(databaseHelper.getAllCart(userID).isEmpty()){
-                    Toast.makeText(requireContext(), "Nothing to buy", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+        checkoutButton.setOnClickListener(v -> {
+            if (cartList.isEmpty()) {
+                Toast.makeText(requireContext(), "Nothing to buy", Toast.LENGTH_SHORT).show();
+            } else {
                 Intent intent = new Intent(getContext(), PaymentActivity.class);
-                intent.putExtra("subtotalValue",subtotalValue.getText());
-                intent.putExtra("totalValue",totalValue.getText());
+                intent.putExtra("subtotalValue", subtotalValue.getText());
+                intent.putExtra("totalValue", totalValue.getText());
                 startActivity(intent);
             }
         });
-
         return view;
+    }
+
+    private void loadCartItems() {
+        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
+        if (userId != null) {
+            DatabaseReference cartRef = db.getReference("users").child(userId).child("cart");
+
+            cartRef.addValueEventListener(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    cartList.clear();
+                    double subtotal = 0;
+                    for (DataSnapshot dataSnapshot : snapshot.getChildren()) {
+                        Cart product = dataSnapshot.getValue(Cart.class);
+                        if (product != null) {
+                            cartList.add(product);
+                            subtotal += product.getTotalPrice();
+                        }
+                    }
+
+                    double total = subtotal; // Có thể + phí giao hàng nếu bạn dùng deliveryValue
+
+                    subtotalValue.setText(String.format("%,.0f đ", subtotal));
+                    totalValue.setText(String.format("%,.0f đ", total));
+                    cartAdapter.updateCartItems(cartList);
+                    cartAdapter.notifyDataSetChanged();
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    Toast.makeText(getContext(), "Failed to load cart!", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 }

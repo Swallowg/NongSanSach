@@ -1,20 +1,28 @@
 package com.example.orderfoodbtl;
 
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import android.widget.Toast;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.example.orderfoodbtl.Adapter.FavoriteAdapter;
-import com.example.orderfoodbtl.Adapter.ProductAdapter;
-import com.example.orderfoodbtl.DBHelper.DBHelper;
-import com.example.orderfoodbtl.Model.Product;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.orderfoodbtl.Adapter.FavoriteAdapter;
+import com.example.orderfoodbtl.Model.Product;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.Query;
+import com.google.firebase.database.ValueEventListener;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +33,10 @@ import java.util.List;
 public class FavoriteFragment extends Fragment {
     private RecyclerView recyclerView;
     private FavoriteAdapter favoriteAdapter;
-    private DBHelper databaseHelper;
+    private List<Product> favoriteProducts;
+    private FirebaseAuth auth;
+    private FirebaseDatabase database;
+    private DatabaseReference favoritesRef;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -59,26 +70,74 @@ public class FavoriteFragment extends Fragment {
     }
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
-
-    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_favorite, container, false);
+
+        auth = FirebaseAuth.getInstance();
+        database = FirebaseDatabase.getInstance();
+
         recyclerView = view.findViewById(R.id.recyclerView);
-        databaseHelper = new DBHelper(getContext());
-        int userID = databaseHelper.getUserId(getContext());
-        List<Product> listFavorite = databaseHelper.getAllProductsFromFavorite(userID);
-        favoriteAdapter = new FavoriteAdapter(getContext(),listFavorite);
-        recyclerView.setAdapter(favoriteAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        favoriteProducts = new ArrayList<>();
+
+        favoriteAdapter = new FavoriteAdapter(getContext(), favoriteProducts);
+        recyclerView.setAdapter( favoriteAdapter);
+
+        // lấy user ID
+        String userId = getCurrentUserId();
+        if (userId != null) {
+            favoritesRef = database.getReference("users").child(userId).child("favorites");
+            loadFavoriteProducts();
+        } else {
+            Toast.makeText(getContext(), "Please log in", Toast.LENGTH_SHORT).show();
+        }
         return view;
     }
+    private String getCurrentUserId() {
+        return auth.getCurrentUser() != null ? auth.getCurrentUser().getUid() : null;
+    }
+
+    // Load favorite products từ Firebase
+    private void loadFavoriteProducts() {
+        favoritesRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                favoriteProducts.clear();  // Clear list
+                for (DataSnapshot snapshot : dataSnapshot.getChildren()) {
+                    Product product = snapshot.getValue(Product.class);
+                    if (product != null) {
+                        favoriteProducts.add(product);  // Add product vào list
+                    }
+                }
+                favoriteAdapter.notifyDataSetChanged();  // Notify adapter to update the UI
+            }
+
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Toast.makeText(getContext(), "Failed to load favorites.", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+//    @Override
+//    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+//                             Bundle savedInstanceState) {
+//        // Inflate the layout for this fragment
+//        View view = inflater.inflate(R.layout.fragment_favorite, container, false);
+//        recyclerView = view.findViewById(R.id.recyclerView);
+//        productList = new ArrayList<>();
+//        // Khởi tạo DatabaseReference của Firebase
+//        databaseReference = FirebaseDatabase.getInstance().getReference("favorites");
+
+//        favoriteAdapter = new FavoriteAdapter(getContext(),productList);
+//        recyclerView.setAdapter(favoriteAdapter);
+//        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+//        // Lấy dữ liệu từ Firebase
+//        fetchFavoriteProductsFromFirebase();
+//        return view;
+//    }
+
 }

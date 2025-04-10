@@ -14,8 +14,8 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.orderfoodbtl.DBHelper.DBHelper;
-import com.example.orderfoodbtl.Model.Product;
+//import com.example.orderfoodbtl.DBHelper.DBHelper;
+//import com.example.orderfoodbtl.Model.Product;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
@@ -34,7 +34,7 @@ public class HomeActivity extends AppCompatActivity {
             return insets;
         });
 
-        openFragment(new HomeFragment());
+       // openFragment(new HomeFragment());
 
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
         bottomNavigationView.setOnItemSelectedListener(item -> {
@@ -44,6 +44,7 @@ public class HomeActivity extends AppCompatActivity {
                 return true;
             } else if (itemId == R.id.profile) {
                 openFragment(new ProfileFragment());
+         //       openFragment(new SellerHomeFragment());
                 return true;
             } else if (itemId == R.id.cart) {
                 openFragment(new CartFragment());

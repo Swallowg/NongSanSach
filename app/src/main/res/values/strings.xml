@@ -1,7 +1,18 @@
 <resources>
-    <string name="app_name">OrderFoodBTL</string>
+    <string name="app_name">OrderFoodBTL_AndroidNC</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="my_favorite">My Favorite</string>
     <string name="my_cart">My Shopping Cart</string>
+    <string name="default_web_client_id">485369956280-2jd7ur0bbn8ihvgftt82h1sdv426vm1c.apps.googleusercontent.com</string>
+
+    <string-array name="product_categories">
+        <item>Rau củ quả</item>
+        <item>Ngũ cốc và hạt</item>
+        <item>Chế biến sẵn</item>
+        <item>Thịt cá</item>
+        <item>Hoa-Cây cảnh</item>
+        <item>Khác</item>
+    </string-array>
+
 </resources>

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +13,12 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.example.orderfoodbtl.DBHelper.DBHelper;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -21,10 +27,11 @@ import com.example.orderfoodbtl.DBHelper.DBHelper;
  */
 public class ProfileFragment extends Fragment {
 
-    private LinearLayout signout, History;
-    private DBHelper dbHelper;
+    private LinearLayout signout, History, manageAddress;
     private TextView nameUser, emailUser;
     private ImageButton changeInformation;
+
+    private DatabaseReference mDatabase;
 
     // TODO: Rename parameter arguments, choose names that match
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -72,51 +79,65 @@ public class ProfileFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
-        dbHelper = new DBHelper(getContext());
-        int userID = dbHelper.getUserId(getContext());
-        String userName = dbHelper.getUsername(getContext());
-        String userEmail = dbHelper.getEmail(getContext());
+        // Khởi tạo Firebase Database reference
+        mDatabase = FirebaseDatabase.getInstance().getReference("users");
 
-        nameUser = view.findViewById(R.id.nameUser);
-        emailUser = view.findViewById(R.id.emailUser);
+        // Lấy thông tin người dùng từ Firebase
+        String userID = FirebaseAuth.getInstance().getCurrentUser().getUid(); // Lấy userID từ Firebase Authentication
+        mDatabase.child(userID).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    String userName = dataSnapshot.child("name").getValue(String.class);
+                    String userEmail = dataSnapshot.child("email").getValue(String.class);
 
-        nameUser.setText(userName);
-        emailUser.setText(userEmail);
+                    nameUser = view.findViewById(R.id.nameUser);
+                    emailUser = view.findViewById(R.id.emailUser);
+
+                    nameUser.setText(userName);
+                    emailUser.setText(userEmail);
+                }
+            }
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                // Xử lý lỗi nếu có
+            }
+        });
 
         changeInformation = view.findViewById(R.id.changeInformation);
-        changeInformation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getContext(), ChangeInformationActivity.class);
-                intent.putExtra("id",userID);
-                intent.putExtra("name",userName);
-                intent.putExtra("email",userEmail);
-                startActivity(intent);
-            }
+        changeInformation.setOnClickListener(v-> {
+            Intent intent = new Intent(getContext(), ChangeInformationActivity.class);
+            intent.putExtra("id",userID);// Truyền id người dùng từ Firebase
+            startActivity(intent);
         });
 
         signout = view.findViewById(R.id.signout);
-        signout.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getContext(), SignInActivity.class);
-                startActivity(intent);
-                if (getActivity() != null) {
-                    getActivity().finishAffinity(); // Kết thúc Activity chứa Fragment
-                }
+        signout.setOnClickListener(v-> {
+            FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(getContext(), SignInActivity.class);
+            startActivity(intent);
+            if (getActivity() != null) {
+                getActivity().finishAffinity(); // Kết thúc Activity chứa Fragment
             }
         });
-        History = view.findViewById(R.id.History);
-        History.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getContext(), InvoiceActivity.class);
-                startActivity(intent);
-            }
+        LinearLayout yourShop = view.findViewById(R.id.yourShop);
+        yourShop.setOnClickListener(v -> {
+            SellerHomeFragment sellerHomeFragment = new SellerHomeFragment();
+
+            FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
+            transaction.replace(R.id.frameLayout, sellerHomeFragment);
+            transaction.addToBackStack(null); // Cho phép quay lại bằng nút Back
+            transaction.commit();
         });
+
+
+//        History = view.findViewById(R.id.History);
+//        History.setOnClickListener(v-> {
+//                Intent intent = new Intent(getContext(), InvoiceActivity.class);
+//                startActivity(intent);
+//        });
+
 
         return view;
-
-
     }
 }

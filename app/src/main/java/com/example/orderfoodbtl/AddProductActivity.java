@@ -164,6 +164,7 @@ public class AddProductActivity extends AppCompatActivity {
 
         Product product = new Product(id, category, "", name, description, rating, price, quantity, sellerId);
         product.setImagePath(imagePath);
+        product.setImageName(new File(imagePath).getName());
 
         productRef.child(id).setValue(product)
                 .addOnSuccessListener(aVoid -> {

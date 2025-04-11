@@ -7,9 +7,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Bundle;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,23 +17,29 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.example.orderfoodbtl.Model.Account;
+import com.example.orderfoodbtl.Model.Cart;
+import com.example.orderfoodbtl.Model.Invoice;
+import com.example.orderfoodbtl.Model.InvoiceDetail;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.database.*;
+
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 public class PaymentActivity extends AppCompatActivity {
 
-    private static final double STORE_LAT = 21.0285;
-    private static final double STORE_LON = 105.8048;
-    private static final double DELIVERY_RATE = 3000; // 10.000 đ per km
+    private static final double STORE_LAT = 21.0476;
+    private static final double STORE_LON = 105.7820;
+    private static final double DELIVERY_RATE = 3000;
 
     TextView subtotalValue, totalValue, totalValue2, deliveryValue, submit;
     ImageButton back;
-    Button goBack;
+
     FirebaseAuth auth;
-    FirebaseFirestore db;
+    DatabaseReference database;
     FusedLocationProviderClient fusedLocationClient;
 
     @Override
@@ -43,7 +47,6 @@ public class PaymentActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_payment);
 
-        // Ánh xạ View
         subtotalValue = findViewById(R.id.subtotalValue);
         totalValue = findViewById(R.id.totalValue);
         totalValue2 = findViewById(R.id.totalValue2);
@@ -51,23 +54,17 @@ public class PaymentActivity extends AppCompatActivity {
         back = findViewById(R.id.back);
         submit = findViewById(R.id.button_submit);
 
-        // Khởi tạo Firebase
         auth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        database = FirebaseDatabase.getInstance().getReference();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
-        // Lấy dữ liệu từ Intent
-        Intent intent = getIntent();
-        String subtotal = intent.getStringExtra("subtotalValue");
+        String subtotal = getIntent().getStringExtra("subtotalValue");
         subtotalValue.setText(subtotal);
 
-        // Lấy vị trí hiện tại và tính phí giao hàng
         getCurrentLocation();
 
-        // Quay lại màn hình trước đó
         back.setOnClickListener(v -> finish());
 
-        // Xử lý sự kiện thanh toán
         submit.setOnClickListener(v -> processPayment());
     }
 
@@ -78,21 +75,13 @@ public class PaymentActivity extends AppCompatActivity {
             return;
         }
 
-        fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {
+        fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
                 double distance = calculateDistance(location.getLatitude(), location.getLongitude(), STORE_LAT, STORE_LON);
                 double deliveryFee = distance * DELIVERY_RATE;
 
-                // 👉 Lấy subtotal từ Intent
-                Intent intent = getIntent();
-                String subtotalStr = intent.getStringExtra("subtotalValue").replaceAll("[^\\d]", "");
-                double subtotal = 0;
-                try {
-                    subtotal = Double.parseDouble(subtotalStr);
-                } catch (NumberFormatException e) {
-                    subtotal = 0;
-                }
-
+                String subtotalStr = getIntent().getStringExtra("subtotalValue").replaceAll("[^\\d]", "");
+                double subtotal = Double.parseDouble(subtotalStr);
                 double total = subtotal + deliveryFee;
 
                 deliveryValue.setText(String.format("%,.0f ₫", deliveryFee));
@@ -105,23 +94,68 @@ public class PaymentActivity extends AppCompatActivity {
     private double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
         float[] results = new float[1];
         Location.distanceBetween(lat1, lon1, lat2, lon2, results);
-        return results[0] / 1000; // Convert to km
+        return results[0] / 1000;
     }
 
     private void processPayment() {
-        if (auth.getCurrentUser() != null) {
-            String userId = auth.getCurrentUser().getUid();
+        String userId = auth.getCurrentUser() != null ? auth.getCurrentUser().getUid() : null;
 
-            db.collection("users").document(userId).collection("cart")
-                    .get()
-                    .addOnSuccessListener(queryDocumentSnapshots -> {
-                        queryDocumentSnapshots.getDocuments().forEach(document -> document.getReference().delete());
-                        showSuccessDialog();
-                    })
-                    .addOnFailureListener(e -> Toast.makeText(this, "Lỗi khi xử lý thanh toán!", Toast.LENGTH_SHORT).show());
-        } else {
-            Toast.makeText(this, "Bạn cần đăng nhập để thanh toán!", Toast.LENGTH_SHORT).show();
-        }
+        // Lấy tên người dùng từ User
+        database.child("users").child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Account user = snapshot.getValue(Account.class);
+                String userName = (user != null) ? user.getName() : "Unknown";
+
+                // Lấy giỏ hàng
+                database.child("users").child(userId).child("cart").addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        List<InvoiceDetail> invoiceDetails = new ArrayList<>();
+                        double totalAmount = 0;
+
+                        for (DataSnapshot itemSnapshot : snapshot.getChildren()) {
+                            Cart cart = itemSnapshot.getValue(Cart.class);
+                            if (cart != null) {
+                                double itemTotal = cart.getPrice() * cart.getQuantity();
+                                totalAmount += itemTotal;
+
+                                InvoiceDetail detail = new InvoiceDetail(cart.getName(), cart.getQuantity(), cart.getPrice());
+                                invoiceDetails.add(detail);
+                            }
+                        }
+
+                        if (!invoiceDetails.isEmpty()) {
+                            // Tạo hóa đơn
+                            String invoiceId = database.child("Invoices").push().getKey();
+                            String date = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
+                            Invoice invoice = new Invoice(invoiceId, userName, date, "Pending", totalAmount);
+
+                            // Lưu hóa đơn
+                            database.child("Invoices").child(userId).child(invoiceId).setValue(invoice);
+
+                            // Lưu chi tiết hóa đơn
+                            for (InvoiceDetail detail : invoiceDetails) {
+                                database.child("InvoiceDetails").child(invoiceId).push().setValue(detail);
+                            }
+
+                            // Xóa giỏ hàng
+                            database.child("Cart").child(userId).removeValue();
+
+                            showSuccessDialog();
+                        } else {
+                            Toast.makeText(PaymentActivity.this, "Giỏ hàng trống!", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(PaymentActivity.this, "Lỗi xử lý!", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+
+            @Override public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(PaymentActivity.this, "Lỗi truy xuất thông tin người dùng!", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showSuccessDialog() {
@@ -132,11 +166,9 @@ public class PaymentActivity extends AppCompatActivity {
         dialog.getWindow().setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dialog.show();
 
-        goBack = dialog.findViewById(R.id.goBack);
-        goBack.setOnClickListener(v -> {
+        dialog.findViewById(R.id.goBack).setOnClickListener(v -> {
             dialog.dismiss();
-            Intent intent = new Intent(PaymentActivity.this, HomeActivity.class);
-            startActivity(intent);
+            startActivity(new Intent(PaymentActivity.this, HomeActivity.class));
             finishAffinity();
         });
     }
@@ -147,7 +179,7 @@ public class PaymentActivity extends AppCompatActivity {
         if (requestCode == 1 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             getCurrentLocation();
         } else {
-            Toast.makeText(this, "Cần cấp quyền truy cập vị trí để tính phí giao hàng!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Cần quyền vị trí để tính phí giao hàng!", Toast.LENGTH_SHORT).show();
         }
     }
 }

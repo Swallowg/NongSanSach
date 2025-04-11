@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/Labelinvoice_id"
@@ -41,6 +41,7 @@
             android:layout_marginBottom="8dp"
             android:text="Name: "
             android:textSize="14sp" />
+
         <TextView
             android:id="@+id/Name"
             android:layout_width="wrap_content"

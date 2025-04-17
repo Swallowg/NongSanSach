@@ -14,6 +14,15 @@ public class Cart {
     private double rating;
     private int quantity;
     private String userId;
+    private String imagePath;
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
 
     public Cart() {
         // Bắt buộc có constructor rỗng cho Firebase
@@ -26,6 +35,7 @@ public class Cart {
         this.category = product.getCategory();
         this.price = (int) product.getPrice();
         this.imageName = product.getImageName();
+        this.imagePath = product.getImagePath();
         this.rating = product.getRating();
         this.quantity = 1; // mặc định 1 khi thêm vào giỏ
         this.userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -36,6 +46,7 @@ public class Cart {
         this.category = product.getCategory();
         this.price = (int) product.getPrice();
         this.imageName = product.getImageName();
+        this.imagePath = product.getImagePath();
         this.rating = product.getRating();
         this.quantity = quantity;
         this.userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -104,11 +115,10 @@ public class Cart {
     public String getUserId() {
         return userId;
     }
-
+    // Get resource ID for image based on image name
     public int getImageResId(Context context) {
-        if (imageName == null || imageName.isEmpty()) {
-            return R.drawable.bot_san_day;
-        }
-        return context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
+        // Lookup image resource based on image name
+        int resID = context.getResources().getIdentifier(imageName, "drawable", context.getPackageName());
+        return resID;
     }
 }

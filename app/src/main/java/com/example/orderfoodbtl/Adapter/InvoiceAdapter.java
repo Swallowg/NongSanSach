@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.orderfoodbtl.InvoiceDetailActivity;
 import com.example.orderfoodbtl.Model.Invoice;
 import com.example.orderfoodbtl.R;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.text.NumberFormat;
 import java.util.List;
@@ -45,12 +46,13 @@ public class InvoiceAdapter extends RecyclerView.Adapter<InvoiceAdapter.InvoiceV
         // Format tiền
         String formattedAmount = NumberFormat.getNumberInstance(Locale.US).format(invoice.getTotal_amount()) + " đ";
         holder.Valueinvoice_total_amount.setText(formattedAmount);
-
-        holder.Valueinvoice_Status.setText(invoice.getStatus() != null ? invoice.getStatus() : "Chưa rõ");
-
+        // Hiển thị trạng thái hóa đơn
+        holder.Valueinvoice_Status.setText(invoice.getStatus() != null ? invoice.getStatus() : "Chưa xác định");
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, InvoiceDetailActivity.class);
-            intent.putExtra("invoice_id", invoice.getId()); // Truyền ID hóa đơn
+            intent.putExtra("userId", userId);
+            intent.putExtra("invoice_id", invoice.getId());
             intent.putExtra("invoice_status", invoice.getStatus());
             context.startActivity(intent);
         });
@@ -73,4 +75,5 @@ public class InvoiceAdapter extends RecyclerView.Adapter<InvoiceAdapter.InvoiceV
             Valueinvoice_Status = itemView.findViewById(R.id.Valueinvoice_Status);
         }
     }
+
 }

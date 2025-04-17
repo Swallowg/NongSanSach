@@ -146,13 +146,7 @@ public class AddProductActivity extends AppCompatActivity {
     }
 
     private void addProductToFirebase() {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) {
-            Toast.makeText(this, "Chưa đăng nhập", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String sellerId = currentUser.getUid();
-
+        String sellerId = "";
         String id = UUID.randomUUID().toString();
         String name = edtName.getText().toString();
         Spinner spinnerCategory = findViewById(R.id.spinnerCategory);
@@ -175,5 +169,4 @@ public class AddProductActivity extends AppCompatActivity {
                     Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
-
 }

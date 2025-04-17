@@ -28,16 +28,6 @@
             android:textStyle="bold"
             android:paddingTop="8dp" />
 
-        <Button
-            android:id="@+id/btnWithdraw"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="RÚT TIỀN"
-            android:textAllCaps="false"
-            android:backgroundTint="#4CAF50"
-            android:textColor="#FFFFFF"
-            android:layout_marginTop="8dp" />
-
         <!-- Đơn hàng -->
         <TextView
             android:id="@+id/tvOrders"

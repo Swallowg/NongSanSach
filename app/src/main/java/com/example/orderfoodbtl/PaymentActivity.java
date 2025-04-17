@@ -102,13 +102,15 @@ public class PaymentActivity extends AppCompatActivity {
 
         // Lấy tên người dùng từ User
         database.child("users").child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
                 Account user = snapshot.getValue(Account.class);
                 String userName = (user != null) ? user.getName() : "Unknown";
 
                 // Lấy giỏ hàng
                 database.child("users").child(userId).child("cart").addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
                         List<InvoiceDetail> invoiceDetails = new ArrayList<>();
                         double totalAmount = 0;
 
@@ -118,7 +120,13 @@ public class PaymentActivity extends AppCompatActivity {
                                 double itemTotal = cart.getPrice() * cart.getQuantity();
                                 totalAmount += itemTotal;
 
-                                InvoiceDetail detail = new InvoiceDetail(cart.getName(), cart.getQuantity(), cart.getPrice());
+                                InvoiceDetail detail = new InvoiceDetail(
+                                        cart.getName(),
+                                        cart.getQuantity(),
+                                        cart.getPrice(),
+                                        cart.getImagePath(),
+                                        cart.getImageName()
+                                );
                                 invoiceDetails.add(detail);
                             }
                         }
@@ -129,16 +137,18 @@ public class PaymentActivity extends AppCompatActivity {
                             String date = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
                             Invoice invoice = new Invoice(invoiceId, userName, date, "Pending", totalAmount);
 
-                            // Lưu hóa đơn
+                            // 1. Lưu hóa đơn chính
                             database.child("Invoices").child(userId).child(invoiceId).setValue(invoice);
 
-                            // Lưu chi tiết hóa đơn
+                            // 2. Lưu chi tiết hóa đơn
+                            Map<String, Object> invoiceDetailsMap = new HashMap<>();
                             for (InvoiceDetail detail : invoiceDetails) {
-                                database.child("InvoiceDetails").child(invoiceId).push().setValue(detail);
+                                invoiceDetailsMap.put("InvoiceDetails/" + invoiceId + "/" + detail.getFoodName(), detail);
                             }
+                            database.updateChildren(invoiceDetailsMap);
 
-                            // Xóa giỏ hàng
-                            database.child("Cart").child(userId).removeValue();
+                            // 3. Xóa giỏ hàng
+                            database.child("users").child(userId).child("cart").removeValue();
 
                             showSuccessDialog();
                         } else {
@@ -146,18 +156,19 @@ public class PaymentActivity extends AppCompatActivity {
                         }
                     }
 
-                    @Override public void onCancelled(@NonNull DatabaseError error) {
-                        Toast.makeText(PaymentActivity.this, "Lỗi xử lý!", Toast.LENGTH_SHORT).show();
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(PaymentActivity.this, "Lỗi xử lý giỏ hàng!", Toast.LENGTH_SHORT).show();
                     }
                 });
             }
 
-            @Override public void onCancelled(@NonNull DatabaseError error) {
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
                 Toast.makeText(PaymentActivity.this, "Lỗi truy xuất thông tin người dùng!", Toast.LENGTH_SHORT).show();
             }
         });
     }
-
     private void showSuccessDialog() {
         Dialog dialog = new Dialog(PaymentActivity.this);
         dialog.setContentView(R.layout.dialog_sucess);

@@ -76,14 +76,22 @@ public class ProfileFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
-        // Khởi tạo Firebase Database reference
         mDatabase = FirebaseDatabase.getInstance().getReference("users");
 
-        // Lấy thông tin người dùng từ Firebase
-        String userID = FirebaseAuth.getInstance().getCurrentUser().getUid(); // Lấy userID từ Firebase Authentication
+        String userID = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        nameUser = view.findViewById(R.id.nameUser);
+        emailUser = view.findViewById(R.id.emailUser);
+        changeInformation = view.findViewById(R.id.changeInformation);
+        signout = view.findViewById(R.id.signout);
+        LinearLayout yourShop = view.findViewById(R.id.yourShop);
+
+        // Mặc định ẩn "My Shop"
+        yourShop.setVisibility(View.GONE);
+
+        // Lấy thông tin từ Firebase
         mDatabase.child(userID).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
@@ -91,52 +99,44 @@ public class ProfileFragment extends Fragment {
                     String userName = dataSnapshot.child("name").getValue(String.class);
                     String userEmail = dataSnapshot.child("email").getValue(String.class);
 
-                    nameUser = view.findViewById(R.id.nameUser);
-                    emailUser = view.findViewById(R.id.emailUser);
-
                     nameUser.setText(userName);
                     emailUser.setText(userEmail);
+
+                    // Kiểm tra nếu là seller
+                    if ("seller@gmail.com".equalsIgnoreCase(userEmail)) {
+                        yourShop.setVisibility(View.VISIBLE);
+                    }
                 }
             }
+
             @Override
             public void onCancelled(DatabaseError databaseError) {
-                // Xử lý lỗi nếu có
+                // Xử lý lỗi
             }
         });
 
-        changeInformation = view.findViewById(R.id.changeInformation);
-        changeInformation.setOnClickListener(v-> {
+        changeInformation.setOnClickListener(v -> {
             Intent intent = new Intent(getContext(), ChangeInformationActivity.class);
-            intent.putExtra("id",userID);// Truyền id người dùng từ Firebase
+            intent.putExtra("id", userID);
             startActivity(intent);
         });
 
-        signout = view.findViewById(R.id.signout);
-        signout.setOnClickListener(v-> {
+        signout.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
             Intent intent = new Intent(getContext(), SignInActivity.class);
             startActivity(intent);
             if (getActivity() != null) {
-                getActivity().finishAffinity(); // Kết thúc Activity chứa Fragment
+                getActivity().finishAffinity();
             }
         });
-        LinearLayout yourShop = view.findViewById(R.id.yourShop);
+
         yourShop.setOnClickListener(v -> {
             SellerHomeFragment sellerHomeFragment = new SellerHomeFragment();
-
             FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
             transaction.replace(R.id.frameLayout, sellerHomeFragment);
-            transaction.addToBackStack(null); // Cho phép quay lại bằng nút Back
+            transaction.addToBackStack(null);
             transaction.commit();
         });
-
-
-//        History = view.findViewById(R.id.History);
-//        History.setOnClickListener(v-> {
-//                Intent intent = new Intent(getContext(), InvoiceActivity.class);
-//                startActivity(intent);
-//        });
-
 
         return view;
     }

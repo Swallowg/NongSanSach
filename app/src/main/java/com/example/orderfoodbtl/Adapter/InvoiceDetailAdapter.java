@@ -1,6 +1,9 @@
 package com.example.orderfoodbtl.Adapter;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,104 +15,102 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
-import com.example.orderfoodbtl.Model.Product;
+import com.example.orderfoodbtl.Model.InvoiceDetail;
 import com.example.orderfoodbtl.R;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.io.File;
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 
 public class InvoiceDetailAdapter extends RecyclerView.Adapter<InvoiceDetailAdapter.InvoiceDetailViewHolder> {
     private Context context;
-    private List<Product> invoiceDetailList;
-    private String invoiceId; // Mã đơn hàng để cập nhật Firebase
-    private String invoiceStatus; // Trạng thái đơn hàng
+    private List<InvoiceDetail> invoiceDetailList;
+    private String userId;
+    private String invoiceId;
+    private String invoiceStatus;
 
-    public InvoiceDetailAdapter(Context context, List<Product> invoiceDetailList) {
+    public InvoiceDetailAdapter(Context context,
+                                List<InvoiceDetail> invoiceDetailList,
+                                String userId,
+                                String invoiceId,
+                                String invoiceStatus) {
         this.context = context;
         this.invoiceDetailList = invoiceDetailList;
+        this.userId = userId;
         this.invoiceId = invoiceId;
         this.invoiceStatus = invoiceStatus;
     }
+
     @NonNull
     @Override
     public InvoiceDetailViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.item_invoice_detail, parent, false);
+        View view = LayoutInflater.from(context)
+                .inflate(R.layout.item_invoice_detail, parent, false);
         return new InvoiceDetailViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull InvoiceDetailViewHolder holder, int position) {
-        Product product = invoiceDetailList.get(position);
-
-        // Load ảnh sản phẩm
-        if (product.getImagePath() != null && !product.getImagePath().isEmpty()) {
-            Glide.with(context)
-                    .load(product.getImagePath())
-                    .placeholder(R.drawable.img_1)
-                    .error(R.drawable.img_1)
-                    .into(holder.itemImage);
-        } else {
-            int resId = context.getResources().getIdentifier(
-                    product.getImageName(), "drawable", context.getPackageName());
-            if (resId != 0) {
-                Glide.with(context).load(resId).into(holder.itemImage);
-            } else {
-                holder.itemImage.setImageResource(R.drawable.img_1);
-            }
-        }
-
-        // Set dữ liệu sản phẩm
-        holder.itemName.setText(product.getName());
-        holder.Price.setText(product.getPrice() + " đ");
-        holder.Quantity.setText("x" + product.getQuantity());
-
-        // Kiểm tra trạng thái đơn hàng để ẩn nút
-        if ("Đã xác nhận".equals(invoiceStatus) || "Đã hủy".equals(invoiceStatus)) {
-            holder.btnConfirm.setEnabled(false);
-            holder.btnCancel.setEnabled(false);
-        } else {
-            holder.btnConfirm.setEnabled(true);
-            holder.btnCancel.setEnabled(true);
-        }
-
-        // Xác nhận sản phẩm
-        holder.btnConfirm.setOnClickListener(v -> {
-            DatabaseReference ref = FirebaseDatabase.getInstance().getReference("invoices")
-                    .child(invoiceId)
-                    .child("status");
-
-            ref.setValue("Đã xác nhận").addOnSuccessListener(unused -> {
-                Toast.makeText(context, "Đã xác nhận đơn hàng!", Toast.LENGTH_SHORT).show();
-                holder.btnConfirm.setEnabled(false);
-                holder.btnCancel.setEnabled(false);
-            });
-        });
-
-        // Hủy sản phẩm
-        holder.btnCancel.setOnClickListener(v -> {
-            DatabaseReference ref = FirebaseDatabase.getInstance().getReference("invoices")
-                    .child(invoiceId)
-                    .child("status");
-
-            ref.setValue("Đã hủy").addOnSuccessListener(unused -> {
-                Toast.makeText(context, "Đã hủy đơn hàng!", Toast.LENGTH_SHORT).show();
-                holder.btnConfirm.setEnabled(false);
-                holder.btnCancel.setEnabled(false);
-            });
-        });
+    public int getItemCount() {
+        return invoiceDetailList != null ? invoiceDetailList.size() : 0;
     }
 
     @Override
-    public int getItemCount() {
-        return invoiceDetailList.size();
+    public void onBindViewHolder(@NonNull InvoiceDetailViewHolder holder, int position) {
+        InvoiceDetail detail = invoiceDetailList.get(position);
+        Log.d("InvoiceDetailAdapter", "Binding item: " + detail.getFoodName()); // Log để kiểm tra
+        holder.itemName.setText(detail.getFoodName());
+        holder.Price.setText(NumberFormat.getInstance(new Locale("vi", "VN"))
+                .format(detail.getPrice()) + " đ");
+        holder.Quantity.setText("x" + detail.getQuantity());
+
+        if (detail.getImagePath() != null && !detail.getImagePath().isEmpty()) {
+            File imgFile = new File(detail.getImagePath());
+            if (imgFile.exists()) {
+                Bitmap bitmap = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
+                holder.itemImage.setImageBitmap(bitmap);
+            } else {
+                holder.itemImage.setImageResource(R.drawable.img_1); // fallback nếu file không tồn tại
+            }
+        } else if (detail.getImageName() != null && !detail.getImageName().isEmpty()) {
+            int resId = context.getResources().getIdentifier(
+                    detail.getImageName(), "drawable", context.getPackageName()
+            );
+            if (resId != 0) {
+                holder.itemImage.setImageResource(resId);
+            } else {
+                holder.itemImage.setImageResource(R.drawable.img_1); // fallback nếu không tìm thấy drawable
+            }
+        } else {
+            holder.itemImage.setImageResource(R.drawable.img_1); // fallback cuối cùng
+        }
+
     }
 
-    public static class InvoiceDetailViewHolder extends RecyclerView.ViewHolder {
+    private void updateStatus(String newStatus, InvoiceDetailViewHolder holder) {
+        DatabaseReference ref = FirebaseDatabase.getInstance()
+                .getReference("Invoices")
+                .child(userId)
+                .child(invoiceId)
+                .child("status");
+
+        ref.setValue(newStatus)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(context, "Đã cập nhật: " + newStatus, Toast.LENGTH_SHORT).show();
+                    holder.btnConfirm.setEnabled(false);
+                    holder.btnCancel.setEnabled(false);
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(context, "Cập nhật thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    static class InvoiceDetailViewHolder extends RecyclerView.ViewHolder {
         ImageView itemImage;
         TextView itemName, Price, Quantity;
-        Button btnConfirm, btnCancel;
+        Button btnConfirm, btnCancel; // Đổi TextView thành Button
 
         public InvoiceDetailViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -117,8 +118,8 @@ public class InvoiceDetailAdapter extends RecyclerView.Adapter<InvoiceDetailAdap
             itemName = itemView.findViewById(R.id.itemName);
             Price = itemView.findViewById(R.id.Price);
             Quantity = itemView.findViewById(R.id.Quantity);
-            btnConfirm = itemView.findViewById(R.id.btnConfirm);
-            btnCancel = itemView.findViewById(R.id.btnCancel);
+            btnConfirm = itemView.findViewById(R.id.btnConfirm); // Cập nhật thành Button
+            btnCancel = itemView.findViewById(R.id.btnCancel);   // Cập nhật thành Button
         }
     }
 }

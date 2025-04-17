@@ -43,18 +43,6 @@ public class SellerProductListActivity extends AppCompatActivity {
         productList = new ArrayList<>();
 
         productRef = FirebaseDatabase.getInstance().getReference("products");
-
-        // Lấy sellerId từ SharedPreferences
-        SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
-        String currentSellerId = prefs.getString("sellerId", null);
-
-        if (currentSellerId == null || currentSellerId.isEmpty()) {
-            // Không có sellerId → chuyển về trang đăng nhập
-            Intent intent = new Intent(SellerProductListActivity.this, SignInActivity.class);
-            startActivity(intent);
-            finish();
-            return;
-        }
         // Quay lại màn hình trước đó
         back.setOnClickListener(v -> finish());
 
@@ -68,14 +56,11 @@ public class SellerProductListActivity extends AppCompatActivity {
                 for (DataSnapshot data : snapshot.getChildren()) {
                     Product product = data.getValue(Product.class);
 
-                    if (product != null && product.getSellerId() != null &&
-                            product.getSellerId().equals(currentSellerId)) {
-
+                    if (product != null) {
                         productList.add(product);
                         productNames.add(product.getName());
                     }
                 }
-
                 adapter = new ArrayAdapter<>(SellerProductListActivity.this,
                         android.R.layout.simple_list_item_1, productNames);
                 lvProducts.setAdapter(adapter);

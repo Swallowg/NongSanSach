@@ -4,22 +4,28 @@ public class InvoiceDetail {
     private String foodName;
     private int quantity;
     private double price;
+    private String imagePath;   // ảnh từ file bộ nhớ
+    private String imageName;   // ảnh từ drawable
 
     public InvoiceDetail() {
         // Required for Firebase
     }
-    public InvoiceDetail(String foodName, int quantity, double price) {
+
+    public InvoiceDetail(String foodName, int quantity, double price, String imagePath, String imageName) {
         this.foodName = foodName;
         this.quantity = quantity;
         this.price = price;
+        this.imagePath = imagePath;
+        this.imageName = imageName;
     }
 
-    public double getPrice() {
-        return price;
+    // Getters & Setters
+    public String getFoodName() {
+        return foodName;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public void setFoodName(String foodName) {
+        this.foodName = foodName;
     }
 
     public int getQuantity() {
@@ -30,11 +36,27 @@ public class InvoiceDetail {
         this.quantity = quantity;
     }
 
-    public String getFoodName() {
-        return foodName;
+    public double getPrice() {
+        return price;
     }
 
-    public void setFoodName(String foodName) {
-        this.foodName = foodName;
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+
+    public String getImageName() {
+        return imageName;
+    }
+
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
     }
 }

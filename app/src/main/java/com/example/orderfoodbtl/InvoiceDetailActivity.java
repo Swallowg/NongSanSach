@@ -4,20 +4,17 @@ import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.orderfoodbtl.Adapter.InvoiceDetailAdapter;
-import com.example.orderfoodbtl.Model.Product;
+import com.example.orderfoodbtl.Model.InvoiceDetail;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -31,85 +28,91 @@ public class InvoiceDetailActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private InvoiceDetailAdapter invoiceDetailAdapter;
-    private List<Product> invoiceDetailList;
+    private List<InvoiceDetail> invoiceDetailList;
     private DatabaseReference invoiceRef;
     private Button btnConfirm, btnCancel;
+    private String userId, invoiceId, invoiceStatus;
 
-    @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_invoice_detail);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-
+        // Khởi tạo RecyclerView và danh sách chi tiết hóa đơn
         recyclerView = findViewById(R.id.RvDetailInvoice);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        invoiceDetailList = new ArrayList<>();
-        invoiceDetailAdapter = new InvoiceDetailAdapter(this, invoiceDetailList);
+
+        invoiceDetailList = new ArrayList<>(); // Khởi tạo danh sách chi tiết hóa đơn
+
+        // Nhận dữ liệu từ Intent
+        userId = getIntent().getStringExtra("userId");
+        invoiceId = getIntent().getStringExtra("invoice_id");
+        invoiceStatus = getIntent().getStringExtra("invoice_status");
+
+        if (TextUtils.isEmpty(invoiceId) || TextUtils.isEmpty(userId)) {
+            Toast.makeText(this, "Không tìm thấy thông tin hóa đơn", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        // Lấy tham chiếu đến bảng InvoiceDetails trong Firebase
+        invoiceRef = FirebaseDatabase.getInstance()
+                .getReference("InvoiceDetails")
+                .child(invoiceId);
+
+        // Khởi tạo Adapter và set vào RecyclerView
+        invoiceDetailAdapter = new InvoiceDetailAdapter(this, invoiceDetailList, userId, invoiceId, invoiceStatus);
         recyclerView.setAdapter(invoiceDetailAdapter);
 
+        // Lấy danh sách sản phẩm từ Firebase
+        invoiceRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                invoiceDetailList.clear();
+                for (DataSnapshot detailSnap : snapshot.getChildren()) {
+                    InvoiceDetail detail = detailSnap.getValue(InvoiceDetail.class);
+                    if (detail != null) {
+                        invoiceDetailList.add(detail);
+                    }
+                }
+                invoiceDetailAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(InvoiceDetailActivity.this, "Lỗi tải dữ liệu: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Khởi tạo các nút
         btnConfirm = findViewById(R.id.btnConfirm);
         btnCancel = findViewById(R.id.btnCancel);
 
-        Intent intent = getIntent();
-        String invoiceId = intent.getStringExtra("invoice_id");
-        String invoiceStatus = intent.getStringExtra("invoice_status");
-
-        if (!TextUtils.isEmpty(invoiceId)) {
-            // Load danh sách sản phẩm
-            invoiceRef = FirebaseDatabase.getInstance().getReference("invoices").child(invoiceId).child("products");
-
-            invoiceRef.addValueEventListener(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    invoiceDetailList.clear();
-                    for (DataSnapshot dataSnapshot : snapshot.getChildren()) {
-                        Product product = dataSnapshot.getValue(Product.class);
-                        if (product != null) {
-                            invoiceDetailList.add(product);
-                        }
-                    }
-                    invoiceDetailAdapter.notifyDataSetChanged();
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {
-                    Toast.makeText(InvoiceDetailActivity.this, "Lỗi tải dữ liệu: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-            });
-
-            // Xử lý 2 nút xác nhận / hủy
-            if (!TextUtils.isEmpty(invoiceStatus)) {
-                if (invoiceStatus.equals("Đã xác nhận") || invoiceStatus.equals("Đã hủy")) {
-                    btnConfirm.setEnabled(false);
-                    btnCancel.setEnabled(false);
-                }
+        // Vô hiệu hóa các nút nếu trạng thái hóa đơn đã được xác nhận hoặc hủy
+        if (!TextUtils.isEmpty(invoiceStatus)) {
+            if (invoiceStatus.equals("Đã xác nhận") || invoiceStatus.equals("Đã hủy")) {
+                btnConfirm.setEnabled(false);
+                btnCancel.setEnabled(false);
             }
-
-            btnConfirm.setOnClickListener(v -> updateInvoiceStatus(invoiceId, "Đã xác nhận"));
-            btnCancel.setOnClickListener(v -> updateInvoiceStatus(invoiceId, "Đã hủy"));
-
-        } else {
-            Toast.makeText(this, "Không tìm thấy hóa đơn", Toast.LENGTH_SHORT).show();
         }
+
+        // Cập nhật trạng thái hóa đơn khi nhấn nút
+        btnConfirm.setOnClickListener(v -> updateInvoiceStatus(userId, invoiceId, "Đã xác nhận"));
+        btnCancel.setOnClickListener(v -> updateInvoiceStatus(userId, invoiceId, "Đã hủy"));
     }
 
-    private void updateInvoiceStatus(String invoiceId, String newStatus) {
-        DatabaseReference statusRef = FirebaseDatabase.getInstance()
-                .getReference("invoices")
+    private void updateInvoiceStatus(String userId, String invoiceId, String newStatus) {
+        // Cập nhật trạng thái hóa đơn trên Firebase
+        DatabaseReference invoiceRef = FirebaseDatabase.getInstance()
+                .getReference("Invoices")
+                .child(userId)
                 .child(invoiceId)
                 .child("status");
 
-        statusRef.setValue(newStatus).addOnCompleteListener(task -> {
+        invoiceRef.setValue(newStatus).addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 Toast.makeText(this, "Cập nhật trạng thái: " + newStatus, Toast.LENGTH_SHORT).show();
-                finish(); // Đóng lại Activity để quay về danh sách
+                finish(); // Quay lại danh sách hóa đơn
             } else {
                 Toast.makeText(this, "Cập nhật thất bại", Toast.LENGTH_SHORT).show();
             }

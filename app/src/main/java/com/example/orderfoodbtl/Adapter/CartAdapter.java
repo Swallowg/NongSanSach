@@ -1,6 +1,8 @@
 package com.example.orderfoodbtl.Adapter;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +24,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,9 +69,25 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
         // Lấy Context từ itemView
         Context context = holder.itemView.getContext();
 
-        // Lấy ID tài nguyên ảnh từ tên ảnh
-        int imageResId = cartItem.getImageResId(context);
-        holder.itemImage.setImageResource(imageResId);
+        if (cartItem.getImagePath() != null && !cartItem.getImagePath().isEmpty()) {
+            File imgFile = new File(cartItem.getImagePath());
+            if (imgFile.exists()) {
+                Bitmap bitmap = BitmapFactory.decodeFile(imgFile.getAbsolutePath());
+                holder.itemImage.setImageBitmap(bitmap);
+            } else {
+                holder.itemImage.setImageResource(R.drawable.img_1);
+            }
+        } else {
+            // fallback to drawable nếu không có imagePath
+            int resId = context.getResources().getIdentifier(
+                    cartItem.getImageName(), "drawable", context.getPackageName()
+            );
+            if (resId != 0) {
+                holder.itemImage.setImageResource(resId);
+            } else {
+                holder.itemImage.setImageResource(R.drawable.img_1);
+            }
+        }
 
         holder.itemQuantity.setText(String.valueOf(cartItem.getQuantity()));
 

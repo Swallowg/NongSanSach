@@ -108,7 +108,6 @@ public class CartFragment extends Fragment {
                     cartAdapter.updateCartItems(cartList);
                     cartAdapter.notifyDataSetChanged();
                 }
-
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
                     Toast.makeText(getContext(), "Failed to load cart!", Toast.LENGTH_SHORT).show();

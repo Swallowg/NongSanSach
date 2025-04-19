@@ -137,6 +137,12 @@ public class ProfileFragment extends Fragment {
             transaction.addToBackStack(null);
             transaction.commit();
         });
+        History = view.findViewById(R.id.History);
+        History.setOnClickListener(v-> {
+            Intent intent = new Intent(getContext(), InvoiceActivity.class);
+            startActivity(intent);
+        });
+
 
         return view;
     }

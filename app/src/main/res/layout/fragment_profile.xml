@@ -17,21 +17,22 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Header title -->
+
+    <!-- White card container -->
     <TextView
         android:id="@+id/textView3"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/lobster_regular"
-        android:text="My Profile"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:text="Tài khoản của tôi"
         android:textColor="@color/white"
         android:textSize="34sp"
         android:textStyle="bold"
-        android:paddingStart="16dp"
-        android:paddingTop="16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- White card container -->
     <androidx.cardview.widget.CardView
         android:id="@+id/view2"
         android:layout_width="0dp"
@@ -136,7 +137,7 @@
             android:layout_gravity="center_vertical"
             android:layout_marginStart="5dp"
             android:fontFamily="@font/roboto_regular"
-            android:text="My shop"
+            android:text="Cửa hàng của tôi"
             android:textColor="#232323"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -171,7 +172,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="5dp"
                 android:fontFamily="@font/roboto_regular"
-                android:text="Purchase history"
+                android:text="Lịch sử đặt hàng"
                 android:textColor="#232323"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -197,7 +198,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="5dp"
                 android:fontFamily="@font/roboto_regular"
-                android:text="Sign out"
+                android:text="Thoát"
                 android:textColor="#232323"
                 android:textSize="16sp"
                 android:textStyle="bold" />

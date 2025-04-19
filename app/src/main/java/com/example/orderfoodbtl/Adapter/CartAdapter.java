@@ -19,8 +19,10 @@ import com.example.orderfoodbtl.Model.Product;
 import com.example.orderfoodbtl.R;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -113,11 +115,38 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             if (userId != null) {
                 DatabaseReference cartRef = db.getReference("users").child(userId)
                         .child("cart").child(String.valueOf(cartItem.getProductId()));
-                cartRef.child("quantity").setValue(cartItem.getQuantity() + 1)
-                        .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(context, "Increased quantity!", Toast.LENGTH_SHORT).show();
-                            refreshCart();
-                        }).addOnFailureListener(e -> Toast.makeText(context, "Failed to increase quantity!", Toast.LENGTH_SHORT).show());
+                DatabaseReference productRef = db.getReference("Products").child(String.valueOf(cartItem.getProductId()));
+                productRef.addValueEventListener(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        Integer stockQuantity = snapshot.child("quantity").getValue(Integer.class);
+                        if (stockQuantity == null) {
+                            Toast.makeText(context, "Không lấy được số lượng trong kho!", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        int currentQuantity = cartItem.getQuantity();
+                        int newQuantity = currentQuantity + 1;
+
+                        if (newQuantity > stockQuantity) {
+                            Toast.makeText(context, "Vượt quá số lượng còn lại trong kho!", Toast.LENGTH_SHORT).show();
+                        } else {
+                            cartRef.child("quantity").setValue(newQuantity)
+                                    .addOnSuccessListener(aVoid -> {
+                                        Toast.makeText(context, "Đã tăng số lượng!", Toast.LENGTH_SHORT).show();
+                                        refreshCart();
+                                    })
+                                    .addOnFailureListener(e ->
+                                            Toast.makeText(context, "Lỗi khi tăng số lượng!", Toast.LENGTH_SHORT).show()
+                                    );
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(context, "Lỗi truy vấn dữ liệu sản phẩm!", Toast.LENGTH_SHORT).show();
+                    }
+                });
             } else {
                 Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
             }

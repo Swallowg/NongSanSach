@@ -135,7 +135,7 @@ public class PaymentActivity extends AppCompatActivity {
                             // Tạo hóa đơn
                             String invoiceId = database.child("Invoices").push().getKey();
                             String date = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).format(new Date());
-                            Invoice invoice = new Invoice(invoiceId, userName, date, "Pending", totalAmount);
+                            Invoice invoice = new Invoice(invoiceId, userName, date, "Đang chờ xử lý", totalAmount);
 
                             // 1. Lưu hóa đơn chính
                             database.child("Invoices").child(userId).child(invoiceId).setValue(invoice);

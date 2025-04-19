@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.orderfoodbtl.Adapter.InvoiceDetailAdapter;
 import com.example.orderfoodbtl.Model.InvoiceDetail;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -88,11 +90,19 @@ public class InvoiceDetailActivity extends AppCompatActivity {
         btnConfirm = findViewById(R.id.btnConfirm);
         btnCancel = findViewById(R.id.btnCancel);
 
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        String currentUserEmail = auth.getCurrentUser().getEmail();
+
         // Vô hiệu hóa các nút nếu trạng thái hóa đơn đã được xác nhận hoặc hủy
         if (!TextUtils.isEmpty(invoiceStatus)) {
             if (invoiceStatus.equals("Đã xác nhận") || invoiceStatus.equals("Đã hủy")) {
-                btnConfirm.setEnabled(false);
-                btnCancel.setEnabled(false);
+                btnConfirm.setVisibility(View.GONE);
+                btnCancel.setVisibility(View.GONE);
+            }
+            else{
+                if(!"seller@gmail.com".equalsIgnoreCase(currentUserEmail)){
+                    btnConfirm.setVisibility(View.GONE);
+                }
             }
         }
 

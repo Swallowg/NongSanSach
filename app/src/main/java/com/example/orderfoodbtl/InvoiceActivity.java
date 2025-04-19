@@ -68,6 +68,9 @@ public class InvoiceActivity extends AppCompatActivity {
     }
 
     private void loadInvoicesFromFirebase() {
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        String currentUserEmail = auth.getCurrentUser().getEmail();
+        String currentUserId = auth.getCurrentUser().getUid();
         DatabaseReference databaseRef = FirebaseDatabase.getInstance()
                 .getReference("Invoices");
 
@@ -76,14 +79,21 @@ public class InvoiceActivity extends AppCompatActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 allInvoices.clear();
-
-                // Duyệt qua tất cả người dùng trong "Invoices"
                 for (DataSnapshot userSnapshot : snapshot.getChildren()) {
-                    // Duyệt qua tất cả hóa đơn của người dùng
-                    for (DataSnapshot invoiceSnapshot : userSnapshot.getChildren()) {
-                        Invoice invoice = invoiceSnapshot.getValue(Invoice.class);
-                        if (invoice != null) {
-                            allInvoices.add(invoice); // Thêm hóa đơn vào danh sách chung
+                    String userId = userSnapshot.getKey();
+                    if ("seller@gmail.com".equalsIgnoreCase(currentUserEmail)) {
+                        for (DataSnapshot invoiceSnapshot : userSnapshot.getChildren()) {
+                            Invoice invoice = invoiceSnapshot.getValue(Invoice.class);
+                            if (invoice != null) {
+                                allInvoices.add(invoice); // Thêm hóa đơn vào danh sách chung
+                            }
+                        }
+                    } else if (userId.equals(currentUserId)) {
+                        for (DataSnapshot invoiceSnapshot : userSnapshot.getChildren()) {
+                            Invoice invoice = invoiceSnapshot.getValue(Invoice.class);
+                            if (invoice != null) {
+                                allInvoices.add(invoice); // Thêm hóa đơn vào danh sách chung
+                            }
                         }
                     }
                 }

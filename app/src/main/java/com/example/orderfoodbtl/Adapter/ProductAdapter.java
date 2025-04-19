@@ -158,6 +158,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             Toast.makeText(context, "Người dùng chưa đăng nhập", Toast.LENGTH_SHORT).show();
             return;
         }
+        int availableStock = product.getQuantity();
 
         cartRef.get().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
@@ -165,7 +166,10 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                     // Đã tồn tại → lấy số lượng hiện tại và tăng lên
                     Integer currentQuantity = task.getResult().child("quantity").getValue(Integer.class);
                     int newQuantity = (currentQuantity != null ? currentQuantity : 1) + 1;
-
+                    if (newQuantity > availableStock) {
+                        Toast.makeText(context, "Số lượng sản phẩm vượt quá số lượng còn trong kho", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     Cart updatedCart = new Cart(product, newQuantity);
                     cartRef.setValue(updatedCart)
                             .addOnSuccessListener(aVoid -> Toast.makeText(context, "Đã cập nhật số lượng trong giỏ hàng", Toast.LENGTH_SHORT).show())

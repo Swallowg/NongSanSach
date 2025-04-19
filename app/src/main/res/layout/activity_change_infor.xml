@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="15dp"
         android:fontFamily="@font/lobster_regular"
-        android:text="Edit Profile"
+        android:text="Chỉnh sửa thông tin"
         android:textColor="@color/black"
         android:textSize="34sp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -50,7 +50,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="30dp"
         android:layout_marginTop="40dp"
-        android:hint="Name"
+        android:hint="Tên"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cardView">
@@ -61,10 +61,9 @@
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:background="@drawable/input_background"
-            android:fontFamily="@font/roboto"
             android:enabled="false"
-            android:paddingHorizontal="15dp">
-        </com.google.android.material.textfield.TextInputEditText>
+            android:fontFamily="@font/roboto"
+            android:paddingHorizontal="15dp"></com.google.android.material.textfield.TextInputEditText>
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -94,7 +93,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="30dp"
         android:layout_marginTop="30dp"
-        android:hint="Password"
+        android:hint="Mật khẩu"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/til_emailUser">
@@ -103,11 +102,10 @@
             android:id="@+id/passUser"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:inputType="textPassword"
             android:background="@drawable/input_background"
             android:fontFamily="@font/roboto"
-            android:paddingHorizontal="15dp">
-        </com.google.android.material.textfield.TextInputEditText>
+            android:inputType="textPassword"
+            android:paddingHorizontal="15dp"></com.google.android.material.textfield.TextInputEditText>
     </com.google.android.material.textfield.TextInputLayout>
 
     <Button

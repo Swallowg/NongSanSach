@@ -2,8 +2,8 @@
     <string name="app_name">OrderFoodBTL_AndroidNC</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="my_favorite">My Favorite</string>
-    <string name="my_cart">My Shopping Cart</string>
+    <string name="my_favorite">Yêu thích</string>
+    <string name="my_cart">Giỏ hàng của tôi</string>
     <string name="default_web_client_id">485369956280-2jd7ur0bbn8ihvgftt82h1sdv426vm1c.apps.googleusercontent.com</string>
 
     <string-array name="product_categories">
@@ -17,7 +17,7 @@
 
     <string-array name="status_array">
         <item>Tất cả</item>
-        <item>Pending</item>
+        <item>Đang chờ xử lý</item>
         <item>Đã xác nhận</item>
         <item>Đã hủy</item>
     </string-array>

@@ -27,9 +27,6 @@
             android:name=".InvoiceActivity"
             android:exported="false" />
         <activity
-            android:name=".Invoice"
-            android:exported="false" />
-        <activity
             android:name=".Signup"
             android:exported="false" />
         <activity

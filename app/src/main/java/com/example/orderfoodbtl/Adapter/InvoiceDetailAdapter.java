@@ -86,9 +86,7 @@ public class InvoiceDetailAdapter extends RecyclerView.Adapter<InvoiceDetailAdap
         } else {
             holder.itemImage.setImageResource(R.drawable.img_1); // fallback cuối cùng
         }
-
     }
-
     private void updateStatus(String newStatus, InvoiceDetailViewHolder holder) {
         DatabaseReference ref = FirebaseDatabase.getInstance()
                 .getReference("Invoices")
@@ -106,7 +104,6 @@ public class InvoiceDetailAdapter extends RecyclerView.Adapter<InvoiceDetailAdap
                     Toast.makeText(context, "Cập nhật thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
-
     static class InvoiceDetailViewHolder extends RecyclerView.ViewHolder {
         ImageView itemImage;
         TextView itemName, Price, Quantity;

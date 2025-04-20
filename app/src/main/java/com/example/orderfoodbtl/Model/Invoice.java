@@ -5,17 +5,36 @@ public class Invoice {
     private String userName;
     private String date;
     private String status;
+    private String userId;
     private double total_amount;
 
     // Constructor mặc định cần thiết cho Firebase
     public Invoice() {}
 
-    public Invoice(String id, String userName, String date, String status, double total_amount) {
+    public Invoice(String id,String userId, String userName, String date, String status, double total_amount) {
         this.id = id;
         this.userName = userName;
         this.date = date;
         this.status = status;
         this.total_amount = total_amount;
+        this.userId = userId;
+    }
+
+    public Invoice(String date, String id, String status, double total_amount, String userId, String userName) {
+        this.date = date;
+        this.id = id;
+        this.status = status;
+        this.total_amount = total_amount;
+        this.userId = userId;
+        this.userName = userName;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getId() {

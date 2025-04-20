@@ -112,6 +112,7 @@ public class InvoiceDetailActivity extends AppCompatActivity {
     }
 
     private void updateInvoiceStatus(String userId, String invoiceId, String newStatus) {
+        Log.d("UPDATE", "Updating: " + invoiceId + " for user " + userId + " to " + newStatus);
         // Cập nhật trạng thái hóa đơn trên Firebase
         DatabaseReference invoiceRef = FirebaseDatabase.getInstance()
                 .getReference("Invoices")

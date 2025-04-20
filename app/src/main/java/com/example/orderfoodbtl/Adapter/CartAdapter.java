@@ -115,11 +115,13 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             if (userId != null) {
                 DatabaseReference cartRef = db.getReference("users").child(userId)
                         .child("cart").child(String.valueOf(cartItem.getProductId()));
-                DatabaseReference productRef = db.getReference("Products").child(String.valueOf(cartItem.getProductId()));
-                productRef.addValueEventListener(new ValueEventListener() {
+                DatabaseReference productRef = db.getReference("products").child(String.valueOf(cartItem.getProductId()));
+
+                productRef.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         Integer stockQuantity = snapshot.child("quantity").getValue(Integer.class);
+
                         if (stockQuantity == null) {
                             Toast.makeText(context, "Không lấy được số lượng trong kho!", Toast.LENGTH_SHORT).show();
                             return;
@@ -129,7 +131,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
                         int newQuantity = currentQuantity + 1;
 
                         if (newQuantity > stockQuantity) {
-                            Toast.makeText(context, "Vượt quá số lượng còn lại trong kho!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, "Số lượng vượt quá số lượng trong kho!", Toast.LENGTH_SHORT).show();
                         } else {
                             cartRef.child("quantity").setValue(newQuantity)
                                     .addOnSuccessListener(aVoid -> {
@@ -151,6 +153,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
                 Toast.makeText(context, "User not logged in!", Toast.LENGTH_SHORT).show();
             }
         });
+
 
         // Decrease quantity
         holder.decreaseQuantity.setOnClickListener(v -> {

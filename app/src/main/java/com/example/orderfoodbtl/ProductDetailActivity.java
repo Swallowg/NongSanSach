@@ -48,7 +48,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_product_detail);
 
-        // Thiết lập padding cho các thanh hệ thống (nếu có)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -59,11 +59,11 @@ public class ProductDetailActivity extends AppCompatActivity {
         FirebaseAuth auth = FirebaseAuth.getInstance();
         userId = auth.getCurrentUser() != null ? auth.getCurrentUser().getUid() : null;
 
-        // Lấy sản phẩm từ Intent
+
         Product product = (Product) getIntent().getSerializableExtra("product");
         Log.d("ProductDetailActivity", "Received Product ID: " + (product != null ? product.getId() : "null"));
 
-        // Kiểm tra xem sản phẩm có hợp lệ không
+
         if (product == null || TextUtils.isEmpty(product.getId())) {
             Toast.makeText(this, "Sản phẩm không hợp lệ!", Toast.LENGTH_SHORT).show();
             finish();

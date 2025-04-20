@@ -48,10 +48,9 @@ public class InvoiceAdapter extends RecyclerView.Adapter<InvoiceAdapter.InvoiceV
         holder.Valueinvoice_total_amount.setText(formattedAmount);
         // Hiển thị trạng thái hóa đơn
         holder.Valueinvoice_Status.setText(invoice.getStatus() != null ? invoice.getStatus() : "Chưa xác định");
-        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, InvoiceDetailActivity.class);
-            intent.putExtra("userId", userId);
+            intent.putExtra("userId", invoice.getUserId());
             intent.putExtra("invoice_id", invoice.getId());
             intent.putExtra("invoice_status", invoice.getStatus());
             context.startActivity(intent);
